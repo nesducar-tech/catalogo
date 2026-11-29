@@ -18,6 +18,7 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
     return `<article class="card" id="p-${esc(p.id)}"><img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">
     <div><h3>${esc(p.name)}</h3><span class="price">${precio}</span><p>${esc(p.description)}</p>
     <a class="btn" target="_blank" rel="noopener" href="https://wa.me/${CFG.WHATSAPP}?text=${msg}">Pedir por WhatsApp</a></div></article>`}).join('');
-  if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'center'});
+  const sel=location.hash&&document.getElementById(location.hash.slice(1));
+  if(sel){g.prepend(sel);sel.classList.add('sel');sel.scrollIntoView({block:'start'})}
 })();
 </script></body></html>
