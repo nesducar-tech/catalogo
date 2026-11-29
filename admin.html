@@ -32,12 +32,21 @@ async function guardar(){
   const f=$('im').files[0];let row={name:$('nm').value,price:$('pr').value,description:$('ds').value};
   if(!row.name||!row.price)return alert('Falta nombre o precio');
   $('gb').disabled=true;
-  if(f){const path=Date.now()+'-'+f.name.replace(/[^\w.]/g,'_');
-    const {error}=await db.storage.from('catalogo').upload(path,f);
+  if(f){let img;try{img=await comprimir(f)}catch{alert('No se pudo leer la imagen');$('gb').disabled=false;return}
+    const path=Date.now()+'-'+f.name.replace(/\.[^.]*$/,'').replace(/[^\w]/g,'_')+'.jpg';
+    const {error}=await db.storage.from('catalogo').upload(path,img,{contentType:'image/jpeg'});
     if(error){alert(error.message);$('gb').disabled=false;return}
     row.image_url=db.storage.from('catalogo').getPublicUrl(path).data.publicUrl}
   const r=edit?await db.from('products').update(row).eq('id',edit):await db.from('products').insert(row);
   if(r.error)alert(r.error.message);$('gb').disabled=false;limpiar();cargar()}
+// Recorta al centro en cuadrado, achica a 800x800 y comprime a JPG (< ~250 KB, para la vista previa de WhatsApp)
+async function comprimir(f,lado=800){
+  const bmp=await createImageBitmap(f),s=Math.min(bmp.width,bmp.height),t=Math.min(lado,s);
+  const c=document.createElement('canvas');c.width=c.height=t;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,t,t);
+  x.drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,t,t);
+  let q=.82,b;do{b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));q-=.1}while(b.size>250e3&&q>.4);
+  return b}
 function editar(id){const p=items.find(x=>x.id==id);edit=id;$('nm').value=p.name;$('pr').value=p.price;$('ds').value=p.description||'';
   $('ft').textContent='Editando (la imagen es opcional)';scrollTo(0,0)}
 function limpiar(){edit=null;['nm','pr','ds','im'].forEach(i=>$(i).value='');$('ft').textContent='Nuevo producto'}
