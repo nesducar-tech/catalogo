@@ -10,6 +10,8 @@ main{max-width:1000px;margin:0 auto;padding:16px}
 .card div{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card h3{margin:0;font-size:17px;font-weight:600}.card p{margin:0;color:var(--mut);font:14px/1.4 system-ui,sans-serif;flex:1}
 .card.sel{border:2px solid var(--wa);box-shadow:0 4px 18px rgba(37,211,102,.25)}
+.desc{margin:0;padding:0;list-style:none;flex:1;font:14px/1.45 system-ui,sans-serif;color:var(--mut)}
+.desc li{padding:3px 0;border-bottom:1px dashed var(--line)}.desc li:last-child{border:0}.desc b{color:var(--ink);font-weight:600}
 .price{font:600 18px system-ui,sans-serif}
 .btn{display:block;text-align:center;background:var(--wa);color:#fff;text-decoration:none;border:0;border-radius:10px;padding:11px;font:600 15px system-ui,sans-serif;cursor:pointer}
 .btn.dark{background:var(--ink)}.btn.sm{padding:6px 10px;font-size:13px;display:inline-block}.btn.gray{background:#e9e4dd;color:var(--ink)}

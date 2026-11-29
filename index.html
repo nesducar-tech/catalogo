@@ -8,6 +8,14 @@
 <script>
 const db=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Descripción: una característica por línea ("-Color: Negro") → lista con el título en negrita
+const desc=t=>{
+  t=String(t||'').trim(); if(!t) return '';
+  const items=t.split(/\n+|(?:^|\s)[-•*]\s*(?=\S)/).map(x=>x.trim().replace(/^[-•*]\s*/,'')).filter(Boolean);
+  if(items.length<2) return `<p>${esc(t)}</p>`;
+  return `<ul class="desc">${items.map(x=>{const m=x.match(/^([^:]{1,25}):\s*(.*)$/s);
+    return `<li>${m?`<b>${esc(m[1])}:</b> ${esc(m[2])}`:esc(x)}</li>`}).join('')}</ul>`;
+};
 (async()=>{
   const {data,error}=await db.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false});
   const g=document.getElementById('grid');
@@ -16,7 +24,7 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
     const precio=CFG.MONEDA+' '+Number(p.price).toLocaleString('es-PY');
     const msg=encodeURIComponent(`Hola, quiero este producto:\n*${p.name}*\nPrecio: ${precio}\n${location.origin}/api/p?id=${p.id}`);
     return `<article class="card" id="p-${esc(p.id)}"><img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">
-    <div><h3>${esc(p.name)}</h3><span class="price">${precio}</span><p>${esc(p.description)}</p>
+    <div><h3>${esc(p.name)}</h3><span class="price">${precio}</span>${desc(p.description)}
     <a class="btn" target="_blank" rel="noopener" href="https://wa.me/${CFG.WHATSAPP}?text=${msg}">Pedir por WhatsApp</a></div></article>`}).join('');
   const sel=location.hash&&document.getElementById(location.hash.slice(1));
   if(sel){g.prepend(sel);sel.classList.add('sel');sel.scrollIntoView({block:'start'})}
